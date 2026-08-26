@@ -34,7 +34,6 @@ def chat_endpoint(request: ChatRequest):
     return {
         "query": request.query,
         "mode": request.mode,
-        "answer": request.query,
         "response": response_text,
         "video_clips": context.get('video_clips', []),
         "context_text": context.get('context_text', '')
@@ -44,9 +43,9 @@ def chat_endpoint(request: ChatRequest):
 def health_check():
     return {"status": "ok", "model": "deepseek-r1:14b"}
 
-if os.path.exists('frontend3'):
+if os.path.exists("frontend"):
     app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)
