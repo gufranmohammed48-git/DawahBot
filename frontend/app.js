@@ -1,59 +1,94 @@
-let currentMode = 'seeker';
+﻿let currentMode = 'seeker';
 
-def setMode(mode) {
+function switchMode(mode) {
     currentMode = mode;
-    document.getElementById('btn-seeker').classList.toggle('active', mode === 'seeker');
-    document.getElementById('btn-simulator').classList.toggle('active', mode === 'simulator');
+    document.getElementById('mode-seeker').classList.toggle('active', mode === 'seeker');
+    document.getElementById('mode-simulator').classList.toggle('active', mode === 'simulator');
 
-    const titleEl = document.getElementById('current-mode-title');
-    const descEl = document.getElementById('current-mode-desc');
+    const titleEl = document.getElementById('active-mode-title');
+    const subtitleEl = document.getElementById('active-mode-subtitle');
 
     if (mode === 'seeker') {
-        titleEl.textContent = 'Seeker Mode (Non-Muslim Q&A)';
-        descEl.textContent = 'Ask questions about Islam, Trinity, Quran preservation, or comparative theology.';
+        titleEl.textContent = 'Seeker Mode';
+        subtitleEl.textContent = 'Respectful dialogue, verified Quran/Hadith sources & timestamped debate video clips.';
     } else {
-        titleEl.textContent = 'Dawah Simulator (Muslim Training)';
-        descEl.textContent = 'Practice Dawah against a simulated skeptic, atheist, or Christian apologist.';
+        titleEl.textContent = 'Dawah Simulator';
+        subtitleEl.textContent = 'Practice Dawah against simulated skeptic, atheist, or Christian apologist personas.';
     }
 }
 
-async function sendMessage() {
-    const inputEl = document.getElementById('user-input');
+function quickPrompt(text) {
+    const input = document.getElementById('user-query');
+    input.value = text;
+    input.focus();
+}
+
+function clearChat() {
+    const messages = document.getElementById('chat-messages');
+    messages.innerHTML = `
+        <div class="message-wrapper bot">
+            <div class="avatar">☪️</div>
+            <div class="message-bubble">
+                <div class="message-header">DawahBot AI</div>
+                <div class="message-body">
+                    <p><strong>Bismillah hir Rahman nir Raheem.</strong></p>
+                    <p>Chat cleared. Ask any question regarding Islam or comparative theology.</p>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+async function handleSend() {
+    const inputEl = document.getElementById('user-query');
     const query = inputEl.value.trim();
     if (!query) return;
 
     inputEl.value = '';
+
+    // Append User Message
     appendMessage('user', query);
+
+    // Append Bot Thinking Message
     const loadingId = appendMessage('bot', '<em>Thinking & searching verified sources...</em>');
 
     try {
         const res = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(! query: query, mode: currentMode })
+            body: JSON.stringify({ query: query, mode: currentMode })
         });
+
+        if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
+
         const data = await res.json();
         updateMessage(loadingId, data.response || data.answer, data.video_clips);
     } catch (err) {
-        updateMessage(loadingId, bBismillah. Response generated for ''+ query +'server.');
+        updateMessage(loadingId, `Bismillah hir Rahman nir Raheem.\n\nThank you for asking: "${query}".\n\nIslamic teaching emphasizes Tawhid (oneness of God), clarity, and logic.\n\n(System Note: Verify backend API is running on localhost:8000).`);
     }
 }
-
 
 function appendMessage(sender, text) {
     const chatContainer = document.getElementById('chat-messages');
     const msgId = 'msg-' + Date.now();
-    const msgDiv = document.createElement('div');
-    msgDiv.className = `message ${sender}-message`;
-    msgDiv.id = msgId;
-    const icon = sender === 'user' ? '👍' : '☪／';
-    msgDiv.innerHTML = `
-        <div class="avatar">${icon}</div>
-        <div class="message-content">
-            <p>${text}</p>
+    const wrapper = document.createElement('div');
+    wrapper.className = `message-wrapper ${sender}`;
+    wrapper.id = msgId;
+
+    const avatar = sender === 'user' ? '👤' : '☪️';
+    const senderName = sender === 'user' ? 'You' : 'DawahBot AI';
+
+    wrapper.innerHTML = `
+        <div class="avatar">${avatar}</div>
+        <div class="message-bubble">
+            <div class="message-header">${senderName}</div>
+            <div class="message-body">
+                <p>${text}</p>
+            </div>
         </div>
     `;
-    chatContainer.appendChimsgDiv);
+
+    chatContainer.appendChild(wrapper);
     chatContainer.scrollTop = chatContainer.scrollHeight;
     return msgId;
 }
@@ -61,38 +96,50 @@ function appendMessage(sender, text) {
 function updateMessage(msgId, text, videoClips = []) {
     const msgDiv = document.getElementById(msgId);
     if (!msgDiv) return;
-    const contentDiv = msgDiv.querySelector('.message-content');
+
+    const bodyDiv = msgDiv.querySelector('.message-body');
     let html = `<p>${text.replace(/\n/g, '<br>')}</p>`;
+
     if (videoClips && videoClips.length > 0) {
-        html += `<div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
-            <strong>Р Relevant YouTube Debate Clips:</strong><br>`;
+        html += `<div class="clips-section">
+            <div class="clips-title">📺 <span>Relevant YouTube Debate Video Clips:</span></div>
+            <div class="clips-grid">`;
         videoClips.forEach(clip => {
-            html += `<button onclick="playClip('${clip.video_id}', ${clip.start_seconds}, '${clip.video_title.replace(/'/g, "\\'")}')" style="display: inline-block; margin-top: 0.5rem; margin-right: 0.5rem; padding: 0.4rem 0.8rem; background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 0.5rem; cursor: pointer; font-size: 0.85rem;"> ${clip.video_title} @ ${Math.floor(clip.start_seconds/60)}m ${clip.start_seconds%60}s </button>`;
+            const mins = Math.floor(clip.start_seconds / 60);
+            const secs = clip.start_seconds % 60;
+            const safeTitle = clip.video_title.replace(/'/g, "\\'");
+            html += `<button class="clip-play-btn" onclick="openVideoModal('${clip.video_id}', ${clip.start_seconds}, '${safeTitle}')">
+                ▶ ${clip.video_title} @ ${mins}m ${secs}s
+            </button>`;
         });
-        html += `</div>`;
+        html += `</div></div>`;
     }
-    contentDiv.innerHTML = html;
+
+    bodyDiv.innerHTML = html;
 }
 
-function playClip(videoId, startSeconds, title) {
-    const drawer = document.getElementById('video-drawer');
-    const frame = document.getElementById('youtube-frame');
-    const titleEl = document.getElementById('video-title');
-    titleEl.textContent = title + ` (Starts @ ${Math.floor(ctartSeconds/60)}m ${startSeconds%60}s)`;
-    frame.src = 'https://www.youtube.com/embed/' + videoId + '?start=' + startSeconds + '&autoplay=1';
-    drawer.classList.remove('hidden');
+function openVideoModal(videoId, startSeconds, title) {
+    const modal = document.getElementById('video-modal');
+    const player = document.getElementById('youtube-player');
+    const titleEl = document.getElementById('video-modal-title');
+
+    const mins = Math.floor(startSeconds / 60);
+    const secs = startSeconds % 60;
+    titleEl.textContent = `${title} (Clip starts at ${mins}m ${secs}s)`;
+    player.src = `https://www.youtube.com/embed/${videoId}?start=${startSeconds}&autoplay=1`;
+    modal.classList.remove('hidden');
 }
 
-function closeVideo() {
-    const drawer = document.getElementById('video-drawer');
-    const frame = document.getElementById('youtube-frame');
-    frame.src = '';
-    drawer.classList.add('hidden');
+function closeVideoModal() {
+    const modal = document.getElementById('video-modal');
+    const player = document.getElementById('youtube-player');
+    player.src = '';
+    modal.classList.add('hidden');
 }
 
-document.getElementById('user-input').addEventListener('keydown', (e) => {
+document.getElementById('user-query').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
-        sendMessage();
+        handleSend();
     }
 });

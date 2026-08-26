@@ -1,75 +1,119 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DawahBot AI — Calling Humanity to Truth</title>
+    <title>DawahBot AI — Comparative Religion & Apologetics</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <div class="app-container">
-        <!-- Sidebar -->
+        <!-- Sidebar Navigation -->
         <aside class="sidebar">
-            <div class="brand">
-                <div class="rrand-icon">☪️</div>
-                <div class="brand-text">
-                    <h2>DawahBot AI</h2>
-                    <span class="badge">DeepSeek-R1-Distill</span>
+            <div class="brand-header">
+                <div class="brand-logo">☪️</div>
+                <div class="brand-details">
+                    <h1>DawahBot AI</h1>
+                    <span class="model-badge"><span class="pulse-dot"></span> DeepSeek-R1 Distill</span>
                 </div>
             </div>
 
-            <div class="mode-selector">
-                <label class="mode-label">Select Mode</label>
-                <div class="mode-buttons">
-                    <button class="mode-btn active" id="btn-seeker" onclick="setMode('seeker')">
-                        <span>🤬 Seeker Mode</span>
-                        <small>Non-Muslim Q&amp;A &amp; Comparative Religion</small>
-                    </button>
-                    <button class="mode-btn" id="btn-simulator" onclick="setMode('simulator')">
-                        <span>Р Dawah Simulator</span>
-                        <small>Practice Dawah against Skeptics</small>
-                    </button>
-                </div>
-            </div>
-        </aside>
-
-        <!-- Main Chat Area -->
-        <main class="main-chat">
-            <header class="chat-header">
-                <div class="header-title">
-                    <h3 id="current-mode-title">Seeker Mode (Non-Muslim Q&amp;A)</h3>
-                    <p id="current-mode-desc">Ask questions about Islam, Trinity, Quran preservation, or comparative theology.</p>
-                </div>
-            </header>
-
-            <div class="chat-messages" id="chat-messages">
-                <div class="message bot-message">
-                    <div class="avatar">☪／</div>
-                    <div class="message-content">
-                        <p><strong>Bismillah hir Rahman nir Raheem.</strong></p>
-                        <p>Welcome to DawahBot! Ask any question about Islam or comparative religion. Relevant debate video clips will automatically start at the exact minute timestamp.</p>
+            <div class="sidebar-section">
+                <span class="section-label">SELECT MODE</span>
+                <div class="mode-cards">
+                    <div class="mode-card active" id="mode-seeker" onclick="switchMode('seeker')">
+                        <div class="mode-icon">🤝</div>
+                        <div class="mode-info">
+                            <h3>Seeker Mode</h3>
+                            <p>Non-Muslim Q&A & Comparative Theology</p>
+                        </div>
+                    </div>
+                    <div class="mode-card" id="mode-simulator" onclick="switchMode('simulator')">
+                        <div class="mode-icon">🎓</div>
+                        <div class="mode-info">
+                            <h3>Dawah Simulator</h3>
+                            <p>Practice Dawah against Skeptic Personas</p>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Video Player Drawer -->
-            <div class="video-drawer hidden" id="video-drawer">
-                <div class="video-header">
-                    <span id="video-title">YouTube Debate Clip</span>
-                    <button class="close-btn" onclick="closeVideo()">✖</button>
-                </div>
-                <div class="video-container">
-                    <iframe id="youtube-frame" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            <div class="sidebar-section">
+                <span class="section-label">SUGGESTED TOPICS</span>
+                <div class="topic-pills">
+                    <button class="pill-btn" onclick="quickPrompt('Is the Quran textually preserved?')">📖 Quran Preservation</button>
+                    <button class="pill-btn" onclick="quickPrompt('Logical refutation of the Trinity')">✝️ Trinity Rebuttal</button>
+                    <button class="pill-btn" onclick="quickPrompt('Scientific facts in the Quran')">🔬 Scientific Signs</button>
+                    <button class="pill-btn" onclick="quickPrompt('Prophecies of Muhammad in Biblical texts')">📜 Biblical Prophecies</button>
+                    <button class="pill-btn" onclick="quickPrompt('Act as a Christian skeptic asking about morality')">🎭 Practice Roleplay</button>
                 </div>
             </div>
 
-            <!-- Input Area -->
-            <div class="input-container">
-                <textarea id="user-input" placeholder="Type your question here (e.g. Is the Quran preserved?)..." rows="2"></textarea>
-                <button id="send-btn" onclick="sendMessage()">Send ➑</button>
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="status-dot green"></span>
+                    <span class="status-text">GCP VM AI Engine Online</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="chat-workspace">
+            <!-- Top Header -->
+            <header class="workspace-header">
+                <div class="header-left">
+                    <h2 id="active-mode-title">Seeker Mode</h2>
+                    <p id="active-mode-subtitle">Respectful dialogue, verified Quran/Hadith sources & timestamped debate video clips.</p>
+                </div>
+                <div class="header-right">
+                    <button class="action-btn" onclick="clearChat()">🗑️ Clear Chat</button>
+                </div>
+            </header>
+
+            <!-- Chat Messages Window -->
+            <div class="chat-messages" id="chat-messages">
+                <!-- Welcome Card -->
+                <div class="message-wrapper bot">
+                    <div class="avatar">☪️</div>
+                    <div class="message-bubble">
+                        <div class="message-header">DawahBot AI</div>
+                        <div class="message-body">
+                            <p><strong>Bismillah hir Rahman nir Raheem.</strong></p>
+                            <p>Welcome to <strong>DawahBot AI</strong>. Ask any question regarding Islam, comparative religion, or theology.</p>
+                            <p>The AI retrieves verified evidence and automatically links relevant debate video clips starting at the <strong>exact minute timestamp (?t=X)</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Video Player Modal Overlay -->
+            <div class="video-modal hidden" id="video-modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="modal-title">
+                            <span class="play-icon">▶</span>
+                            <h4 id="video-modal-title">Debate Video Clip</h4>
+                        </div>
+                        <button class="modal-close" onclick="closeVideoModal()">✖</button>
+                    </div>
+                    <div class="iframe-wrapper">
+                        <iframe id="youtube-player" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Floating Input Bar -->
+            <div class="input-wrapper">
+                <div class="input-box">
+                    <textarea id="user-query" placeholder="Ask any question or start a debate (e.g. Is the Quran preserved?)..." rows="1"></textarea>
+                    <button class="send-button" id="send-btn" onclick="handleSend()">
+                        <span>Send</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </button>
+                </div>
             </div>
         </main>
     </div>
