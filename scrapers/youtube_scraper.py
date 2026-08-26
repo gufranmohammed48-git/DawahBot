@@ -1,30 +1,56 @@
-import os
+﻿import os
 import sys
 import json
 import argparse
 import subprocess
-from youtube_transcript_api import YouTubeTranscriptApi, TranscriptsDisabled, NoTranscriptFound
+from youtube_transcript_api import YouTubeTranscriptApi
 
-def get_playlist_videos(url):
-    print(f'[*] Extracting video list from: {url}')
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+def get_videos_from_source(url):
+    print(f'[*] Extracting video entries from: {url}')
     cmd = ['yt-dlp', '--flat-playlist', '-J', url]
+    videos = []
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, check=True)
         data = json.loads(result.stdout)
-        videos = []
+        
         entries = data.get('entries', [])
         for entry in entries:
-            if entry and entry.get('id'):
+            if not entry or not isinstance(entry, dict):
+                continue
+            
+            entry_type = entry.get('_type')
+            e_id = entry.get('id')
+            e_title = entry.get('title', 'Debate Video')
+            
+            if entry_type == 'url' or entry_type == 'playlist':
+                sub_url = entry.get('url') or f'https://www.youtube.com/playlist?list={e_id}'
+                print(f'    [->] Extracting sub-playlist: {e_title} ({e_id})')
+                sub_cmd = ['yt-dlp', '--flat-playlist', '-J', sub_url]
+                try:
+                    sub_res = subprocess.run(sub_cmd, capture_output=True, text=True, check=True)
+                    sub_data = json.loads(sub_res.stdout)
+                    for sub_e in sub_data.get('entries', []):
+                        if sub_e and sub_e.get('id'):
+                            videos.append({
+                                'id': sub_e['id'],
+                                'title': sub_e.get('title', 'Debate Video'),
+                                'url': f'https://www.youtube.com/watch?v={sub_e[ id]}'
+                            })
+                except Exception as ex:
+                    print(f'    [-] Failed sub-playlist {e_id}: {ex}')
+            elif e_id:
                 videos.append({
-                    'id': entry['id'],
-                    'title': entry.get('title', 'Debate Video'),
-                    'url': f"https://www.youtube.com/watch?v={entry['id']}"
+                    'id': e_id,
+                    'title': e_title,
+                    'url': f'https://www.youtube.com/watch?v={e_id}'
                 })
-        print(f'[+] Found {len(videou)} videos in playlist.')
-        return videos
+        print(f'[+] Extracted {len(videos)} individual video links.')
     except Exception as e:
-        print(f'[-] Error fetching playlist details via yt-dlp: {e}')
-        return []
+        print(f'[-] Error extracting from {url}: {e}')
+
+    return videos
 
 def process_transcript_chunks(raw_transcript, video_info, chunk_duration=45.0):
     chunks = []
@@ -33,7 +59,7 @@ def process_transcript_chunks(raw_transcript, video_info, chunk_duration=45.0):
     current_length = 0.0
 
     for item in raw_transcript:
-        text = item.get('text', ').strip().replace('\n', ' ')
+        text = item.get('text', '').strip().replace('\n', ' ')
         start = item.get('start', 0.0)
         duration = item.get('duration', 0.0)
 
@@ -48,7 +74,7 @@ def process_transcript_chunks(raw_transcript, video_info, chunk_duration=45.0):
             chunks.append({
                 'video_id': video_info['id'],
                 'video_title': video_info['title'],
-                'video_url': f"https://www.youtube.com/watch?v={video_info['id']}&t={int(current_start)}s",
+                'video_url': f'https://www.youtube.com/watch?v={video_info[id]}&t={int(current_start)}s',
                 'start_seconds': int(current_start),
                 'duration': int(current_length),
                 'transcript_text': chunk_text
@@ -59,9 +85,9 @@ def process_transcript_chunks(raw_transcript, video_info, chunk_duration=45.0):
     if current_chunk:
         chunk_text = ' '.join(current_chunk)
         chunks.append({
-            'video_id': video_info['title'],
+            'video_id': video_info['id'],
             'video_title': video_info['title'],
-            'video_url': f"https://www.youtube.com/watch?v={video_info['id']}&t={int(current_start)}s",
+            'video_url': f'https://www.youtube.com/watch?v={video_info[id]}&t={int(current_start)}s',
             'start_seconds': int(current_start),
             'duration': int(current_length),
             'transcript_text': chunk_text
@@ -74,35 +100,34 @@ def scrape_youtube_sources(source_urls, output_file='data/youtube_transcripts.js
     all_chunks = []
 
     for url in source_urls:
-        videos = get_playlist_videos(url)
+        videos = get_videos_from_source(url)
         for idx, video in enumerate(videos):
-            print(f'[{idx+1}/{len(videou)}] Processing: {video["title"]} ({video["id"]})')
+            v_title = video.get('title', 'Debate Video')
+            v_id = video.get('id', '')
+            print(f'[{idx+1}/{len(videos)}] Fetching Transcript: {v_title} ({v_id})')
             try:
-                transcript_list = YouTubeTranscriptApi.list_transcripts(video['id'])
-                transcript = None
-                try:
-                    transcript = transcript_list.find_transcript(['en', 'en-US', 'ar'])
-                except:
-                    transcript = transcript_list.find_generated_transcript(['en', 'en-US', 'ar'])
-                
-                raw_data = transcript.fetch()
+                raw_data = YouTubeTranscriptApi.get_transcript(v_id, languages=['en', 'en-US', 'ar'])
                 chunks = process_transcript_chunks(raw_data, video)
                 all_chunks.extend(chunks)
-                print(f'    [+] Generated {len(chunks)} timestamped chunks.')
-            except (TranscriptsDisabled, NoTranscriptFound):
-                print(f'    [-] Transcripts disabled or not found for video: {video["id"]}')
+                print(f'    [+] Saved {len(chunks)} timestamped chunks.')
             except Exception as e:
-                print(f'    [-] Failed to process {video["id"]}: {e}')
+                print(f'    [-] Transcript unavailable for {v_id}: {e}')
 
     with open(output_file, 'w', encoding='utf-8') as f:
         json.dump(all_chunks, f, ensure_ascii=False, indent=2)
 
-    print(f'[✓S Successfully saved {len(all_chunks)} timestamp chunks to {output_file}')
+    print(f'[OK] Successfully saved {len(all_chunks)} timestamp chunks to {output_file}')
+
+    try:
+        from database.db_manager import insert_youtube_chunks, init_db
+        init_db()
+        insert_youtube_chunks(all_chunks)
+    except Exception as e:
+        print(f'[-] DB Insertion warning: {e}')
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='DawahBot YouTube Transcript & Timestamp Scraper')
-    parser.add_argument('--playlist', type=str, help='YouTube playlist or channel URL as input')
+    parser = argparse.ArgumentParser(description='DawahBot YouTube Transcript Scraper')
+    parser.add_argument('--playlist', type=str, help='YouTube playlist or channel URL')
     args = parser.parse_args()
-
     target_url = args.playlist or 'https://www.youtube.com/@MuslimOrthodoxy/playlists'
     scrape_youtube_sources([target_url])

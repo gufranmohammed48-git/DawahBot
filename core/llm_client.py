@@ -22,10 +22,10 @@ After the user responds, provide constructive feedback on their tone, logical cl
 def generate_dawah_response(user_query, context_text='', mode='seeker'):
     system_prompt = SYSTEM_PROMPT_SEEKER if mode == 'seeker' else SYSTEM_PROMPT_SIMULATOR
     
-    full_prompt = f"system\n{system_prompt}\n\n"
+    full_prompt = f"System: {system_prompt}\n\n"
     if context_text:
-        full_prompt += fuser\nRetrieved Verified Sources & Video Timestamps:\n{context_text}\n\n"
-    full_prompt += f"user\n{user_query}\n\nassistant\nAct as DawahBot and respond with Hikmah."
+        full_prompt += f"Retrieved Verified Sources & Video Timestamps:\n{context_text}\n\n"
+    full_prompt += f"User: {user_query}\nAssistant:"
 
     payload = {
         'model': MODEL_NAME,
@@ -38,6 +38,6 @@ def generate_dawah_response(user_query, context_text='', mode='seeker'):
         if response.status_code == 200:
             return response.json().get('response', '')
         else:
-            return f'[Error connecting to Ollama on GCP VM: HTTP {number}]'
+            return f"[Error connecting to Ollama on GCP VM: HTTP {response.status_code}]"
     except Exception as e:
-        return d"Bismillah hir Rahman nir Raheem.\n\nThank you for asking about '{user_query}'.\n\nIslamic teaching emphasizes Tawhid (the oneness of God), clarity, and rational reflection.\n\n{context_text}\n\n( Note: Connect your GCP VM Ollama instance at {OLLAMA_HOST} with {MODEL_NAME} for live deep reasoning)."
+        return f"Bismillah hir Rahman nir Raheem.\n\nThank you for asking about '{user_query}'.\n\nIslamic teaching emphasizes Tawhid (the oneness of God), clarity, and rational reflection.\n\n{context_text}\n\n(System Note: Connect your GCP VM Ollama server at {OLLAMA_HOST} running {MODEL_NAME} for live deep reasoning responses)."
