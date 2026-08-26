@@ -6,14 +6,14 @@ function switchMode(mode) {
     document.getElementById('mode-simulator').classList.toggle('active', mode === 'simulator');
 
     const titleEl = document.getElementById('active-mode-title');
-    const subtitleEl = document.getElementById('active-mode-subtitle');
+    const chipEl = document.getElementById('header-mode-chip');
 
     if (mode === 'seeker') {
-        titleEl.textContent = 'Seeker Mode';
-        subtitleEl.textContent = 'Respectful dialogue, verified Quran/Hadith sources & timestamped debate video clips.';
+        titleEl.textContent = 'Seeker Mode (Comparative Religion)';
+        chipEl.textContent = '🤝 Seeker Mode';
     } else {
-        titleEl.textContent = 'Dawah Simulator';
-        subtitleEl.textContent = 'Practice Dawah against simulated skeptic, atheist, or Christian apologist personas.';
+        titleEl.textContent = 'Dawah Simulator (Apologetics Roleplay)';
+        chipEl.textContent = '🎓 Dawah Simulator';
     }
 }
 
@@ -28,10 +28,13 @@ function clearChat() {
     messages.innerHTML = `
         <div class="message-wrapper bot">
             <div class="avatar">☪️</div>
-            <div class="message-bubble">
-                <div class="message-header">DawahBot AI</div>
+            <div class="message-bubble glass-card">
+                <div class="message-header">
+                    <span>DawahBot AI</span>
+                    <span class="timestamp-badge">Cleared Session</span>
+                </div>
                 <div class="message-body">
-                    <p><strong>Bismillah hir Rahman nir Raheem.</strong></p>
+                    <p class="bismillah">Bismillah hir Rahman nir Raheem.</p>
                     <p>Chat cleared. Ask any question regarding Islam or comparative theology.</p>
                 </div>
             </div>
@@ -46,11 +49,8 @@ async function handleSend() {
 
     inputEl.value = '';
 
-    // Append User Message
     appendMessage('user', query);
-
-    // Append Bot Thinking Message
-    const loadingId = appendMessage('bot', '<em>Thinking & searching verified sources...</em>');
+    const loadingId = appendMessage('bot', '<em>Searching verified Quran/Hadith RAG index & generating response...</em>');
 
     try {
         const res = await fetch('/api/chat', {
@@ -77,11 +77,15 @@ function appendMessage(sender, text) {
 
     const avatar = sender === 'user' ? '👤' : '☪️';
     const senderName = sender === 'user' ? 'You' : 'DawahBot AI';
+    const glassClass = sender === 'user' ? '' : 'glass-card';
 
     wrapper.innerHTML = `
         <div class="avatar">${avatar}</div>
-        <div class="message-bubble">
-            <div class="message-header">${senderName}</div>
+        <div class="message-bubble ${glassClass}">
+            <div class="message-header">
+                <span>${senderName}</span>
+                <span class="timestamp-badge">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+            </div>
             <div class="message-body">
                 <p>${text}</p>
             </div>
@@ -98,7 +102,23 @@ function updateMessage(msgId, text, videoClips = []) {
     if (!msgDiv) return;
 
     const bodyDiv = msgDiv.querySelector('.message-body');
-    let html = `<p>${text.replace(/\n/g, '<br>')}</p>`;
+    let formattedText = text;
+
+    // Check for DeepSeek-R1 <think> block
+    let thoughtHtml = '';
+    if (formattedText.includes('<think>')) {
+        const parts = formattedText.split('</think>');
+        const thoughtRaw = parts[0].replace('<think>', '').trim();
+        formattedText = parts.slice(1).join('</think>').trim();
+        thoughtHtml = `
+            <details class="thought-panel">
+                <summary class="thought-summary">🧠 DeepSeek-R1 Thought Process (Click to expand)</summary>
+                <div class="thought-content">${thoughtRaw.replace(/\n/g, '<br>')}</div>
+            </details>
+        `;
+    }
+
+    let html = thoughtHtml + `<p>${formattedText.replace(/\n/g, '<br>')}</p>`;
 
     if (videoClips && videoClips.length > 0) {
         html += `<div class="clips-section">
@@ -108,9 +128,15 @@ function updateMessage(msgId, text, videoClips = []) {
             const mins = Math.floor(clip.start_seconds / 60);
             const secs = clip.start_seconds % 60;
             const safeTitle = clip.video_title.replace(/'/g, "\\'");
-            html += `<button class="clip-play-btn" onclick="openVideoModal('${clip.video_id}', ${clip.start_seconds}, '${safeTitle}')">
-                ▶ ${clip.video_title} @ ${mins}m ${secs}s
-            </button>`;
+            html += `
+                <div class="clip-card" onclick="openVideoModal('${clip.video_id}', ${clip.start_seconds}, '${safeTitle}')">
+                    <div class="play-icon-bubble">▶</div>
+                    <div class="clip-info">
+                        <span class="clip-title">${clip.video_title}</span>
+                        <span class="clip-time">Starts @ ${mins}m ${secs}s</span>
+                    </div>
+                </div>
+            `;
         });
         html += `</div></div>`;
     }
@@ -125,7 +151,7 @@ function openVideoModal(videoId, startSeconds, title) {
 
     const mins = Math.floor(startSeconds / 60);
     const secs = startSeconds % 60;
-    titleEl.textContent = `${title} (Clip starts at ${mins}m ${secs}s)`;
+    titleEl.textContent = `${title} (Clip starts @ ${mins}m ${secs}s)`;
     player.src = `https://www.youtube.com/embed/${videoId}?start=${startSeconds}&autoplay=1`;
     modal.classList.remove('hidden');
 }

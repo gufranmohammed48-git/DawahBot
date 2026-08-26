@@ -3,7 +3,7 @@ import requests
 import json
 
 OLLAMA_HOST = os.getenv('OLLAMA_HOST', 'http://localhost:11434')
-MODEL_NAME = os.getenv('MODEL_NAME', 'deepseek-r1:14b')
+MODEL_NAME = os.getenv('MODEL_NAME', 'deepseek-r1:8b')
 
 SYSTEM_PROMPT_SEEKER = """You are DawahBot, an articulate, respectful, and highly knowledgeable AI apologist and comparative religion specialist.
 Your mission is to call people to Islam with wisdom (Hikmah), logic, gentle dialogue, and verified evidence.
@@ -32,7 +32,7 @@ def generate_dawah_response(user_query, context_text='', mode='seeker'):
     }
 
     try:
-        res = requests.post(f"{OLLAMA_HOST}/api/chat", json=payload, timeout=5)
+        res = requests.post(f"{OLLAMA_HOST}/api/chat", json=payload, timeout=20)
         if res.status_code == 200:
             msg = res.json().get('message', {})
             if isinstance(msg, dict) and msg.get('content'):
@@ -46,7 +46,7 @@ def generate_dawah_response(user_query, context_text='', mode='seeker'):
         'stream': False
     }
     try:
-        res = requests.post(f"{OLLAMA_HOST}/api/generate", json=gen_payload, timeout=5)
+        res = requests.post(f"{OLLAMA_HOST}/api/generate", json=gen_payload, timeout=20)
         if res.status_code == 200:
             content = res.json().get('response')
             if content:

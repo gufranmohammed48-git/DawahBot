@@ -1,26 +1,26 @@
 ﻿:root {
-    --bg-dark: #0b0f19;
-    --bg-sidebar: #111827;
-    --bg-card: #1f2937;
-    --bg-card-hover: #374151;
-    --border-color: rgba(255, 255, 255, 0.08);
-    --border-highlight: rgba(16, 185, 129, 0.3);
+    --bg-dark: #07090e;
+    --bg-sidebar: #0d111a;
+    --bg-card: rgba(18, 24, 38, 0.7);
+    --bg-card-hover: rgba(30, 41, 59, 0.8);
+    --border-color: rgba(255, 255, 255, 0.07);
+    --border-highlight: rgba(16, 185, 129, 0.35);
 
-    --text-primary: #f9fafb;
-    --text-secondary: #9ca3af;
-    --text-muted: #6b7280;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
 
     --accent-emerald: #10b981;
     --accent-teal: #14b8a6;
     --accent-cyan: #06b6d4;
     --accent-blue: #3b82f6;
-    --accent-purple: #8b5cf6;
 
     --grad-primary: linear-gradient(135deg, #10b981, #06b6d4);
     --grad-glow: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(6, 182, 212, 0.15));
 
     --font-heading: 'Outfit', sans-serif;
     --font-body: 'Plus Jakarta Sans', sans-serif;
+    --font-code: 'Fira Code', monospace;
 }
 
 * {
@@ -36,12 +36,46 @@ body {
     height: 100vh;
     overflow: hidden;
     line-height: 1.6;
+    position: relative;
+}
+
+/* 21st.dev Ambient Lighting & Mesh FX */
+.ambient-glow {
+    position: fixed;
+    top: -20%;
+    left: 40%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, rgba(6, 182, 212, 0.08) 40%, transparent 70%);
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.grid-pattern {
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+    z-index: 1;
 }
 
 .app-container {
     display: flex;
     height: 100vh;
     width: 100vw;
+    position: relative;
+    z-index: 2;
+}
+
+/* Glass Card Utility */
+.glass-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
 }
 
 /* ================= SIDEBAR ================= */
@@ -62,8 +96,12 @@ body {
     gap: 0.85rem;
 }
 
+.brand-logo-wrapper {
+    position: relative;
+}
+
 .brand-logo {
-    font-size: 2.2rem;
+    font-size: 2rem;
     background: rgba(16, 185, 129, 0.12);
     border: 1px solid var(--border-highlight);
     width: 48px;
@@ -72,14 +110,36 @@ body {
     align-items: center;
     justify-content: center;
     border-radius: 0.85rem;
+    position: relative;
+    z-index: 2;
+}
+
+.logo-glow {
+    position: absolute;
+    inset: 0;
+    background: var(--accent-emerald);
+    filter: blur(12px);
+    opacity: 0.3;
+    border-radius: 50%;
 }
 
 .brand-details h1 {
     font-family: var(--font-heading);
     font-size: 1.35rem;
-    font-weight: 700;
+    font-weight: 800;
     color: #ffffff;
-    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.badge-pro {
+    font-size: 0.65rem;
+    background: var(--grad-primary);
+    color: #042f2e;
+    font-weight: 800;
+    padding: 0.1rem 0.4rem;
+    border-radius: 0.3rem;
 }
 
 .model-badge {
@@ -117,7 +177,7 @@ body {
 }
 
 .section-label {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
     color: var(--text-muted);
     letter-spacing: 0.08em;
@@ -131,14 +191,15 @@ body {
 
 .mode-card {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.85rem;
     padding: 0.9rem;
-    background: rgba(31, 41, 55, 0.5);
+    background: rgba(18, 24, 38, 0.5);
     border: 1px solid var(--border-color);
     border-radius: 0.85rem;
     cursor: pointer;
     transition: all 0.2s ease;
+    position: relative;
 }
 
 .mode-card:hover {
@@ -166,8 +227,6 @@ body {
 .mode-info p {
     font-size: 0.75rem;
     color: var(--text-secondary);
-    margin-top: 0.15rem;
-    line-height: 1.3;
 }
 
 .topic-pills {
@@ -177,14 +236,16 @@ body {
 }
 
 .pill-btn {
-    background: rgba(31, 41, 55, 0.4);
+    background: rgba(18, 24, 38, 0.4);
     border: 1px solid var(--border-color);
     color: var(--text-secondary);
-    padding: 0.55rem 0.85rem;
+    padding: 0.6rem 0.85rem;
     border-radius: 0.65rem;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 500;
-    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -198,27 +259,38 @@ body {
 
 .sidebar-footer {
     margin-top: auto;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border-color);
+}
+
+.status-card {
+    background: rgba(18, 24, 38, 0.4);
+    border: 1px solid var(--border-color);
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .status-indicator {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     color: var(--text-secondary);
 }
 
-.status-dot {
+.status-dot.green {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-}
-
-.status-dot.green {
     background-color: var(--accent-emerald);
     box-shadow: 0 0 8px var(--accent-emerald);
+}
+
+.version-tag {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-family: var(--font-code);
 }
 
 /* ================= CHAT WORKSPACE ================= */
@@ -226,14 +298,13 @@ body {
     flex: 1;
     display: flex;
     flex-direction: column;
-    background-color: var(--bg-dark);
     position: relative;
     overflow: hidden;
 }
 
 .workspace-header {
     padding: 1.25rem 2rem;
-    background: rgba(17, 24, 39, 0.8);
+    background: rgba(13, 17, 26, 0.7);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border-color);
     display: flex;
@@ -242,16 +313,24 @@ body {
     z-index: 5;
 }
 
-.header-left h2 {
-    font-family: var(--font-heading);
-    font-size: 1.25rem;
+.mode-chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.72rem;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--accent-emerald);
+    background: rgba(16, 185, 129, 0.1);
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.4rem;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    margin-bottom: 0.3rem;
 }
 
-.header-left p {
-    font-size: 0.82rem;
-    color: var(--text-secondary);
+.header-left h2 {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ffffff;
 }
 
 .action-btn {
@@ -263,6 +342,9 @@ body {
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
     transition: all 0.2s ease;
 }
 
@@ -311,11 +393,9 @@ body {
 }
 
 .message-bubble {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    padding: 1.25rem 1.5rem;
-    border-radius: 1rem;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    border-radius: 1.15rem;
+    padding: 1.25rem 1.6rem;
+    width: 100%;
 }
 
 .message-wrapper.user .message-bubble {
@@ -325,27 +405,69 @@ body {
 }
 
 .message-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     font-family: var(--font-heading);
     font-size: 0.82rem;
     font-weight: 700;
     color: var(--accent-emerald);
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.6rem;
 }
 
-.message-wrapper.user .message-header {
-    color: #93c5fd;
-    text-align: right;
+.timestamp-badge {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-family: var(--font-code);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.1rem 0.4rem;
+    border-radius: 0.3rem;
 }
 
 .message-body p {
     margin-bottom: 0.75rem;
     font-size: 0.95rem;
+    line-height: 1.65;
 }
 
-.message-body p:last-child {
-    margin-bottom: 0;
+.message-body p.bismillah {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ffffff;
 }
 
+/* 21st.dev DeepSeek-R1 Thought Process Collapsible Panel */
+.thought-panel {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    border-radius: 0.75rem;
+    margin-bottom: 1rem;
+    overflow: hidden;
+}
+
+.thought-summary {
+    padding: 0.6rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #a78bfa;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    user-select: none;
+}
+
+.thought-content {
+    padding: 0.8rem 1rem;
+    font-family: var(--font-code);
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    border-top: 1px solid rgba(139, 92, 246, 0.2);
+    line-height: 1.5;
+}
+
+/* Video Clips Grid (21st.dev Preview Cards) */
 .clips-section {
     margin-top: 1.25rem;
     padding-top: 1rem;
@@ -356,7 +478,7 @@ body {
     font-size: 0.85rem;
     font-weight: 700;
     color: var(--accent-cyan);
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.75rem;
     display: flex;
     align-items: center;
     gap: 0.4rem;
@@ -365,37 +487,66 @@ body {
 .clips-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: 0.75rem;
 }
 
-.clip-play-btn {
-    background: rgba(6, 182, 212, 0.12);
-    border: 1px solid rgba(6, 182, 212, 0.3);
-    color: #38bdf8;
-    padding: 0.5rem 0.9rem;
-    border-radius: 0.65rem;
-    font-size: 0.82rem;
-    font-weight: 600;
+.clip-card {
+    background: rgba(6, 182, 212, 0.08);
+    border: 1px solid rgba(6, 182, 212, 0.25);
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
     cursor: pointer;
+    transition: all 0.2s ease;
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    transition: all 0.2s ease;
+    gap: 0.75rem;
+    flex: 1;
+    min-width: 240px;
 }
 
-.clip-play-btn:hover {
-    background: rgba(6, 182, 212, 0.25);
-    border-color: #38bdf8;
+.clip-card:hover {
+    background: rgba(6, 182, 212, 0.18);
+    border-color: var(--accent-cyan);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(6, 182, 212, 0.2);
+    box-shadow: 0 4px 15px rgba(6, 182, 212, 0.2);
 }
 
-/* ================= VIDEO MODAL OVERLAY ================= */
+.play-icon-bubble {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    color: #042f2e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.clip-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.clip-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.clip-time {
+    font-size: 0.72rem;
+    color: var(--accent-cyan);
+    font-family: var(--font-code);
+    margin-top: 0.1rem;
+}
+
+/* ================= VIDEO MODAL ================= */
 .video-modal {
     position: absolute;
     inset: 0;
-    background: rgba(11, 15, 25, 0.85);
-    backdrop-filter: blur(10px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -403,40 +554,48 @@ body {
     padding: 2rem;
 }
 
-.video-modal.hidden {
-    display: none;
+.modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 9, 14, 0.85);
+    backdrop-filter: blur(12px);
 }
 
 .modal-content {
-    background: var(--bg-sidebar);
-    border: 1px solid var(--border-highlight);
+    position: relative;
+    z-index: 2;
     border-radius: 1.25rem;
     width: 100%;
     max-width: 850px;
     overflow: hidden;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    border: 1px solid var(--border-highlight);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
 }
 
 .modal-header {
     padding: 1rem 1.5rem;
-    background: var(--bg-card);
+    background: rgba(18, 24, 38, 0.9);
     display: flex;
     align-items: center;
     justify-content: space-between;
     border-bottom: 1px solid var(--border-color);
 }
 
-.modal-title {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    color: var(--accent-emerald);
+.play-badge {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    background: rgba(6, 182, 212, 0.15);
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.4rem;
+    border: 1px solid rgba(6, 182, 212, 0.3);
 }
 
 .modal-title h4 {
     font-family: var(--font-heading);
     font-size: 1rem;
     color: #ffffff;
+    margin-top: 0.2rem;
 }
 
 .modal-close {
@@ -460,7 +619,7 @@ body {
 
 .iframe-wrapper {
     position: relative;
-    padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+    padding-bottom: 56.25%;
     height: 0;
     overflow: hidden;
 }
@@ -472,28 +631,63 @@ body {
     height: 100%;
 }
 
-/* ================= INPUT AREA ================= */
+.hidden {
+    display: none !important;
+}
+
+/* ================= 21st.dev FLOATING INPUT CONTAINER ================= */
 .input-wrapper {
-    padding: 1.25rem 2rem 1.75rem 2rem;
-    background: rgba(11, 15, 25, 0.95);
-    backdrop-filter: blur(10px);
-    border-top: 1px solid var(--border-color);
+    padding: 1rem 2rem 1.5rem 2rem;
+    position: relative;
+    z-index: 10;
+}
+
+.input-container {
+    border-radius: 1.15rem;
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-container:focus-within {
+    border-color: var(--accent-emerald);
+    box-shadow: 0 0 25px rgba(16, 185, 129, 0.2);
+}
+
+.input-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.tool-tags {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.tool-tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.04);
+    padding: 0.2rem 0.55rem;
+    border-radius: 0.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.tool-tag.active {
+    color: var(--accent-emerald);
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.25);
 }
 
 .input-box {
     display: flex;
     align-items: center;
-    background: var(--bg-sidebar);
-    border: 1px solid var(--border-color);
-    border-radius: 1rem;
-    padding: 0.5rem 0.75rem 0.5rem 1.25rem;
     gap: 0.75rem;
-    transition: border-color 0.2s ease;
-}
-
-.input-box:focus-within {
-    border-color: var(--accent-emerald);
-    box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
 }
 
 textarea {
@@ -517,13 +711,13 @@ textarea::placeholder {
     color: #042f2e;
     font-weight: 700;
     border: none;
-    padding: 0.75rem 1.25rem;
+    padding: 0.7rem 1.25rem;
     border-radius: 0.75rem;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 0.9rem;
+    gap: 0.4rem;
+    font-size: 0.88rem;
     transition: all 0.2s ease;
     box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
 }
